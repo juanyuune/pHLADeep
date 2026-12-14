@@ -25,7 +25,7 @@ parser.add_argument("--data_path",    type=str, required=True)
 parser.add_argument("--output",       type=str, required=True)
 parser.add_argument("--strategy",     type=str, default="B", choices=["A","B"])
 parser.add_argument("--hla_emb_dir",  type=str,
-                    default="/srv/jupyterlab/workspace/HLA1/hla/hla_embeddings_ankh")
+                    default="hla_embeddings_ankh")
 parser.add_argument("--plm_name",     type=str, default="ankh")
 parser.add_argument("--window_sizes", type=int, nargs="+", default=[2,3,5,9])
 parser.add_argument("--filters",      type=int, default=1024)
