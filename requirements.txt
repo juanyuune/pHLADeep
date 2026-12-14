@@ -1,10 +1,13 @@
-torch>=2.0
-tensorflow>=2.10
-ankh
-numpy
-pandas
-h5py
-scikit-learn
-imbalanced-learn
-matplotlib
-openpyxl
+# Versions installed in the authors' pytorch-env (Python 3.11.15), recorded 14 Dec 2026.
+# MHCflurry and NetMHCpan are only needed for benchmark_netmhc.py and case_study_ms.py.
+torch==2.13.0
+tensorflow==2.18.1
+ankh==1.10.0
+numpy==2.0.2
+pandas==2.3.3
+h5py==3.14.0
+scikit-learn==1.9.0
+imbalanced-learn==0.14.2
+matplotlib==3.10.9
+openpyxl==3.1.5
+mhcflurry==2.3.14
