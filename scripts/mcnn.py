@@ -41,7 +41,7 @@ parser.add_argument("--data_path",    type=str, required=True,  help="path to ex
 parser.add_argument("--strategy",     type=str, default="A",    choices=["A", "B"],
                     help="A = peptide only (maxseq 9)  |  B = peptide + HLA concat (maxseq 43)")
 parser.add_argument("--hla_emb_dir",  type=str,
-                    default="/srv/jupyterlab/workspace/HLA1/hla/hla_embeddings",
+                    default="hla_embeddings",
                     help="HLA .esm2 embedding folder — required for strategy B")
 parser.add_argument("--class_weight", action="store_true", default=True,
                     help="Apply inverse-frequency class weights to handle class imbalance (default: True)")

@@ -1,9 +1,10 @@
+import sys
 import pickle
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-PKL_PATH = "/srv/jupyterlab/workspace/HLA1/results/casestudy_ms/casestudy_scores.pkl"
+PKL_PATH = sys.argv[1] if len(sys.argv) > 1 else "results/casestudy_ms/casestudy_scores.pkl"  # output of case_study_ms.py
 
 with open(PKL_PATH, "rb") as f:
     d = pickle.load(f)

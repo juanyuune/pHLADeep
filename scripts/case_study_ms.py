@@ -27,7 +27,7 @@ for gpu in gpus:
 
 import ankh
 
-WORKSPACE    = "/srv/jupyterlab/workspace/HLA1"
+WORKSPACE    = os.environ.get("PHLADEEP_WORKSPACE", ".")  # root folder holding code/, hla/, results/, case_study/, tools/
 CODE_DIR     = os.path.join(WORKSPACE, "code")
 RESULTS_DIR  = os.path.join(WORKSPACE, "results", "casestudy_ms")
 SUPP_XLSX    = os.path.join(WORKSPACE, "case_study", "41587_2023_1945_MOESM5_ESM.xlsx")

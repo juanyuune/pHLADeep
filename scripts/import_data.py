@@ -163,7 +163,7 @@ def load_strategy_b(base_path, hla_dir):
 
 
 def MCNN_data_load(base_path, mode="A",
-                   hla_dir="/srv/jupyterlab/workspace/HLA1/hla/hla_embeddings"):
+                   hla_dir=os.environ.get("PHLADEEP_HLA_EMB_DIR", "hla_embeddings")):
     mode = mode.upper()
     if mode == "A":
         return load_strategy_a(base_path)

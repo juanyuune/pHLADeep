@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated manuscript (details will be added on publication)."
+title: "pHLADeep: Protein Language Model-Based HLA Class I Binding Prediction with External Validation on MS-Confirmed Cancer Neoepitopes"
+type: software
+authors:
+  - family-names: Yuune
+    given-names: Juan Peter Timothy
+    affiliation: "Department of Computer Science and Engineering, Yuan Ze University, Chung-Li, Taiwan"
+  - family-names: Le
+    given-names: Van The
+    affiliation: "Graduate Program in Biomedical Informatics, Yuan Ze University, Chung-Li, Taiwan"
+  - family-names: Nguyen
+    given-names: Dinh-Quy
+    affiliation: "Department of Computer Science and Engineering, Yuan Ze University, Chung-Li, Taiwan"
+  - family-names: Nguyen
+    given-names: Duc-Loc
+    affiliation: "Department of Computer Science and Engineering, Yuan Ze University, Chung-Li, Taiwan"
+  - family-names: Ou
+    given-names: Yu-Yen
+    email: yien@saturn.yzu.edu.tw
+    affiliation: "Department of Computer Science and Engineering, Yuan Ze University, Chung-Li, Taiwan"
+repository-code: "https://github.com/juanyuune/pHLADeep"

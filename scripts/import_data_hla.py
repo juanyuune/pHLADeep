@@ -4,7 +4,7 @@ import pickle
 import numpy as np
 import tensorflow as tf
 
-HLA_EMB_DIR = "/srv/jupyterlab/workspace/HLA1/hla/hla_embeddings"
+HLA_EMB_DIR = os.environ.get("PHLADEEP_HLA_EMB_DIR", "hla_embeddings")
 
 ALLELE_TO_FILE = {
     "HLA-A0201": "HLA-A0201.esm2",

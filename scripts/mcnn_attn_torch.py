@@ -21,7 +21,7 @@ logging.basicConfig(level=logging.INFO,
 parser = argparse.ArgumentParser()
 parser.add_argument("--data_path",    type=str, required=True)
 parser.add_argument("--hla_emb_dir",  type=str,
-                    default="/srv/jupyterlab/workspace/HLA1/hla/hla_embeddings_ankh")
+                    default="hla_embeddings_ankh")
 parser.add_argument("--output",       type=str, required=True)
 parser.add_argument("--mode",         type=str, default="independent",
                     choices=["independent", "cross"])
