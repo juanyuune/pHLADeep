@@ -109,7 +109,7 @@ Included: the per-allele FASTA data splits and all scripts. **Not included:** tr
 
 ## Requirements
 
-Python 3.11. Install with `pip install -r requirements.txt`. The pinned versions are those installed in the authors' environment on 14 Dec 2026 (recorded after the experiments, so they may differ from those present when each result was first generated). A GPU is needed for Ankh-Large embedding and for training in practice. NetMHCpan 4.2 and MHCflurry 2.0 must be installed separately for benchmarking.
+Python 3.11. Install with `pip install -r requirements.txt`. The pinned versions are those installed in the authors' environment on 14 Dec 2026 (recorded after the experiments, so they may differ from those present when each result was first generated). A GPU is needed for Ankh-Large embedding and for training in practice. NetMHCpan 4.2 and MHCflurry must be installed separately for benchmarking. The paper's "MHCflurry 2.0" results were produced with MHCflurry package 2.3.14 and model release 2.3.0 (presentation and affinity predictors); `requirements.txt` pins the package.
 
 ## Usage
 
