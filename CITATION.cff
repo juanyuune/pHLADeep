@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the associated manuscript (details will be added on publication)."
 title: "pHLADeep: Protein Language Model-Based HLA Class I Binding Prediction with External Validation on MS-Confirmed Cancer Neoepitopes"
 type: software
+license: MIT
 authors:
   - family-names: Yuune
     given-names: Juan Peter Timothy

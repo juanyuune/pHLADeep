@@ -193,6 +193,16 @@ Training scripts do not set a global random seed, so repeated runs differ slight
 
 ---
 
+## Licence
+
+The code in this repository is released under the MIT licence (see `LICENSE`). This does not cover third-party material:
+
+- **Ankh-Large** (used to compute embeddings) is distributed by its authors under CC BY-NC-SA 4.0 according to its Hugging Face model card. Check its terms before sharing embeddings or model weights derived from it.
+- **IEDB data**: the IEDB states that its data are public domain and asks for acknowledgement; please cite the IEDB (Vita et al., *Nucleic Acids Res.* 2025;53(D1):D436–D443).
+- **NetMHCpan 4.2** and **MHCflurry 2.0** are separate tools with their own licences.
+
+---
+
 ## Citation
 
 If you use pHLADeep in your work, please cite:
