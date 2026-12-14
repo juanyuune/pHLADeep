@@ -1,4 +1,3 @@
-import numpy as np
 import torch
 import argparse
 import os

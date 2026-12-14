@@ -7,7 +7,6 @@ import argparse
 
 import torch
 import ankh
-import numpy as np
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 

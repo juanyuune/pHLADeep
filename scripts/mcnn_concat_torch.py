@@ -1,5 +1,4 @@
 import os
-import gc
 import csv
 import math
 import pickle

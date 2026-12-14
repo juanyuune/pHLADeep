@@ -193,6 +193,12 @@ Training scripts do not set a global random seed, so repeated runs differ slight
 
 ---
 
+## Tests
+
+`tests/test_data.py` checks the FASTA data without a GPU: per-allele counts against the manuscript (79,693 pairs in total), header and 9-mer format, no exact peptide shared between train and test, and no peptide labelled both positive and negative. Run `python -m pytest tests -q` from the repository root. A GitHub Actions workflow runs these tests and byte-compiles the scripts on every push and pull request. These checks do not retrain or evaluate any model, and the overlap test is exact-match only (it does not measure sequence similarity).
+
+---
+
 ## Licence
 
 The code in this repository is released under the MIT licence (see `LICENSE`). This does not cover third-party material:
