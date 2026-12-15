@@ -191,6 +191,8 @@ For the external set, MHCflurry 2.0 binding affinities (nM) are converted to sco
 
 Training scripts do not set a global random seed, so repeated runs differ slightly (Attn gave AUC 0.9300 and 0.9381 in two runs; the paper reports the second). Data shuffles in `import_data.py` use `random_state=42`.
 
+A re-run of pHLADeep-Concat on 14 December 2026, from a clean checkout of `main` (commit `0a76f6e`), with the Step 3 command (20 epochs) on all 11 alleles (63,745 training and 15,948 test pairs), gave AUC 0.9578, sensitivity 0.8879, specificity 0.8981 and MCC 0.7403, against 0.9585, 0.8848, 0.8971 and 0.7351 in the paper. It took about 7 minutes on one NVIDIA RTX 5070. This was a single run. The Attn and Pep variants, the baselines and the external validation were not re-run.
+
 ---
 
 ## Tests
