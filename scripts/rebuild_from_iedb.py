@@ -28,6 +28,11 @@ ap.add_argument("--pep_col"); ap.add_argument("--outcome_col")
 ap.add_argument("--pos_words", default="positive")
 ap.add_argument("--neg_words", default="negative")
 ap.add_argument("--delimiter", default=",")
+ap.add_argument("--allele_col", help="exact header of the MHC allele column (required with --allele_value)")
+ap.add_argument("--allele_value", help="keep rows whose allele cell equals this text (case-insensitive), e.g. 'HLA-B*40:01'")
+ap.add_argument("--pos_exact", help="exact outcome strings counted positive, '|'-separated, e.g. 'Positive|Positive-High|Positive-Intermediate' (overrides --pos_words)")
+ap.add_argument("--neg_exact", help="exact outcome strings counted negative, '|'-separated (overrides --neg_words)")
+ap.add_argument("--sheet", default=None, help="sheet name for .xlsx input (default: first sheet)")
 ap.add_argument("--header_row", type=int, default=0, help="0-based index of the header line (IEDB exports can have a group-header line above it)")
 ap.add_argument("--existing_fasta_dir", help="repo data/<allele>/ folder, read-only, for the overlap report")
 a = ap.parse_args()
@@ -36,8 +41,14 @@ if os.path.exists(a.out) and os.listdir(a.out):
     sys.exit("--out exists and is not empty; choose a NEW folder. Nothing written.")
 os.makedirs(a.out, exist_ok=True)
 
-with open(a.iedb_csv, newline="", encoding="utf-8-sig", errors="replace") as f:
-    rows = list(csv.reader(f, delimiter=a.delimiter))
+if a.iedb_csv.lower().endswith((".xlsx", ".xlsm")):
+    from openpyxl import load_workbook
+    wb = load_workbook(a.iedb_csv, read_only=True)
+    ws = wb[a.sheet or wb.sheetnames[0]]
+    rows = [["" if c is None else str(c) for c in r] for r in ws.iter_rows(values_only=True)]
+else:
+    with open(a.iedb_csv, newline="", encoding="utf-8-sig", errors="replace") as f:
+        rows = list(csv.reader(f, delimiter=a.delimiter))
 hdr = [h.strip() for h in rows[a.header_row]]
 data = rows[a.header_row + 1:]
 print(f"{len(data)} data rows; {len(hdr)} columns")
@@ -58,6 +69,13 @@ def pick(explicit, candidates, what):
              f"two-line header, try --header_row 1.")
 
 
+if a.allele_value:
+    if not a.allele_col or a.allele_col not in hdr:
+        sys.exit("--allele_value needs --allele_col with an exact header (headers printed above)")
+    ia = hdr.index(a.allele_col)
+    n0 = len(data)
+    data = [r for r in data if len(r) > ia and r[ia].strip().lower() == a.allele_value.strip().lower()]
+    print(f"allele filter {a.allele_col} == {a.allele_value}: kept {len(data)} of {n0} rows")
 ip = pick(a.pep_col, ["sequence", "peptide"], "pep_col")
 io = pick(a.outcome_col, ["qualitative", "outcome", "measurement", "assay result"], "outcome_col")
 
@@ -77,7 +95,11 @@ for r in data:
         dropped.append(("not_9mer_standard_AA", pep, out)); continue
     o = out.lower()
     # negative checked first so 'positive-low' style strings are not silently called positive: report both hits
-    isp, isn = any(w in o for w in pos_w), any(w in o for w in neg_w)
+    if a.pos_exact or a.neg_exact:
+        isp = o in [w.strip().lower() for w in (a.pos_exact or "").split("|") if w.strip()]
+        isn = o in [w.strip().lower() for w in (a.neg_exact or "").split("|") if w.strip()]
+    else:
+        isp, isn = any(w in o for w in pos_w), any(w in o for w in neg_w)
     if isp and isn:
         dropped.append(("ambiguous_outcome", pep, out)); outcome_label[out] = "AMBIGUOUS(dropped)"; continue
     if isp: lab[pep].add(1); outcome_label[out] = "positive"
@@ -98,7 +120,7 @@ with open(os.path.join(a.out, "outcome_values.csv"), "w", newline="") as f:
 with open(os.path.join(a.out, "dropped_rows.csv"), "w", newline="") as f:
     w = csv.writer(f); w.writerow(["reason", "peptide", "outcome"]); w.writerows(dropped)
 
-rep = dict(iedb_csv=os.path.basename(a.iedb_csv), allele_tag=a.allele_tag, raw_rows=len(data),
+rep = dict(iedb_csv=os.path.basename(a.iedb_csv), allele_tag=a.allele_tag, allele_filter=(a.allele_col, a.allele_value), pos_exact=a.pos_exact, neg_exact=a.neg_exact, raw_rows=len(data),
            unique_pos_9mers=len(pos), unique_neg_9mers=len(neg), peptides_with_both_labels_dropped=len(both),
            neg_per_pos=(len(neg) / len(pos)) if pos else None, pos_words=pos_w, neg_words=neg_w)
 if a.existing_fasta_dir:
