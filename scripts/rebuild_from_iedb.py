@@ -102,10 +102,16 @@ rep = dict(iedb_csv=os.path.basename(a.iedb_csv), allele_tag=a.allele_tag, raw_r
            unique_pos_9mers=len(pos), unique_neg_9mers=len(neg), peptides_with_both_labels_dropped=len(both),
            neg_per_pos=(len(neg) / len(pos)) if pos else None, pos_words=pos_w, neg_words=neg_w)
 if a.existing_fasta_dir:
-    def rd(fn):
-        p = os.path.join(a.existing_fasta_dir, fn)
-        return [l.strip() for l in open(p) if l.strip() and not l.startswith(">")] if os.path.exists(p) else None
-    ex = {k: set(sum([rd(f"{k}_{s}.fasta") or [] for s in ("train", "test")], [])) for k in ("pos", "neg")}
+    def rd(name):
+        """<existing_fasta_dir>/<name> is either one multi-sequence FASTA file, or a folder with one
+        file per peptide named <allele>_<PEPTIDE>.fasta (the layout used for the embeddings)."""
+        p = os.path.join(a.existing_fasta_dir, name)
+        if os.path.isdir(p):
+            return [f[:-6].split("_", 1)[1] for f in os.listdir(p) if f.endswith(".fasta")]
+        p += ".fasta"
+        return [l.strip() for l in open(p) if l.strip() and not l.startswith(">")] if os.path.exists(p) else []
+    ex = {k: set(sum([rd(f"{k}_{s}") for s in ("train", "test")], [])) for k in ("pos", "neg")}
+    assert all(ex.values()), "no existing peptides found under --existing_fasta_dir; check the path"
     rep["existing_repo_peptides"] = {k: len(v) for k, v in ex.items()}
     rep["existing_pos_found_in_raw_pos"] = len(ex["pos"] & set(pos))
     rep["existing_pos_found_in_raw_neg"] = len(ex["pos"] & set(neg))
