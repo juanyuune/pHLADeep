@@ -31,6 +31,7 @@ ap.add_argument("--delimiter", default=",")
 ap.add_argument("--allele_col", help="exact header of the MHC allele column (required with --allele_value)")
 ap.add_argument("--allele_value", help="keep rows whose allele cell equals this text (case-insensitive), e.g. 'HLA-B*40:01'")
 ap.add_argument("--pos_exact", help="exact outcome strings counted positive, '|'-separated, e.g. 'Positive|Positive-High|Positive-Intermediate' (overrides --pos_words)")
+ap.add_argument("--positive_wins", action="store_true", help="a peptide with at least one positive row is positive even if it also has negative rows (no conflict removal)")
 ap.add_argument("--neg_exact", help="exact outcome strings counted negative, '|'-separated (overrides --neg_words)")
 ap.add_argument("--sheet", default=None, help="sheet name for .xlsx input (default: first sheet)")
 ap.add_argument("--header_row", type=int, default=0, help="0-based index of the header line (IEDB exports can have a group-header line above it)")
@@ -108,9 +109,16 @@ for r in data:
     else: unmatched_peps.add(pep); dropped.append(("outcome_not_matched", pep, out)); outcome_label.setdefault(out, "UNMATCHED(dropped)")
 
 both = sorted(p for p, s in lab.items() if len(s) == 2)
-pos = sorted(p for p, s in lab.items() if s == {1})
-neg = sorted(p for p, s in lab.items() if s == {0})
-for p in both: dropped.append(("both_labels", p, ""))
+if a.positive_wins:
+    pos = sorted(p for p, s in lab.items() if 1 in s)
+    neg = sorted(p for p, s in lab.items() if s == {0})
+    for p in both: dropped.append(("both_labels_kept_as_positive", p, ""))
+    both_dropped = []
+else:
+    pos = sorted(p for p, s in lab.items() if s == {1})
+    neg = sorted(p for p, s in lab.items() if s == {0})
+    for p in both: dropped.append(("both_labels", p, ""))
+    both_dropped = both
 
 for name, peps in (("pos", pos), ("neg", neg)):
     with open(os.path.join(a.out, f"{a.allele_tag}_{name}.fasta"), "w") as f:
@@ -122,7 +130,7 @@ with open(os.path.join(a.out, "dropped_rows.csv"), "w", newline="") as f:
     w = csv.writer(f); w.writerow(["reason", "peptide", "outcome"]); w.writerows(dropped)
 
 rep = dict(iedb_csv=os.path.basename(a.iedb_csv), allele_tag=a.allele_tag, allele_filter=(a.allele_col, a.allele_value), pos_exact=a.pos_exact, neg_exact=a.neg_exact, raw_rows=len(data),
-           unique_pos_9mers=len(pos), unique_neg_9mers=len(neg), peptides_with_both_labels_dropped=len(both),
+           unique_pos_9mers=len(pos), unique_neg_9mers=len(neg), peptides_with_both_labels=len(both), positive_wins=a.positive_wins, peptides_with_both_labels_dropped=len(both_dropped),
            neg_per_pos=(len(neg) / len(pos)) if pos else None, pos_words=pos_w, neg_words=neg_w)
 if a.existing_fasta_dir:
     def rd(name):
@@ -142,8 +150,8 @@ if a.existing_fasta_dir:
     rep["existing_neg_found_in_raw_pos"] = len(ex["neg"] & set(pos))
     rep["existing_pos_only_in_unmatched_outcome_rows"] = len((ex["pos"] & unmatched_peps) - set(pos) - set(neg))
     rep["existing_neg_only_in_unmatched_outcome_rows"] = len((ex["neg"] & unmatched_peps) - set(pos) - set(neg))
-    rep["existing_pos_not_in_raw_export_at_all"] = len(ex["pos"] - set(pos) - set(neg) - set(both) - unmatched_peps)
-    rep["existing_neg_not_in_raw_export_at_all"] = len(ex["neg"] - set(pos) - set(neg) - set(both) - unmatched_peps)
+    rep["existing_pos_not_in_raw_export_at_all"] = len(ex["pos"] - set(pos) - set(neg) - set(both_dropped) - unmatched_peps)
+    rep["existing_neg_not_in_raw_export_at_all"] = len(ex["neg"] - set(pos) - set(neg) - set(both_dropped) - unmatched_peps)
 json.dump(rep, open(os.path.join(a.out, "counts.json"), "w"), indent=1)
 print(json.dumps(rep, indent=1))
 print("outcome strings and how they were labelled -> outcome_values.csv (CHECK THIS FILE before using the sets)")
