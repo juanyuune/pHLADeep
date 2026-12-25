@@ -85,6 +85,7 @@ neg_w = [w.strip().lower() for w in a.neg_words.split("|")]
 print("positive if outcome contains any of:", pos_w, "| negative if contains any of:", neg_w)
 
 outcome_counts = collections.Counter(); outcome_label = {}
+unmatched_peps = set()
 lab = collections.defaultdict(set); dropped = []
 for r in data:
     if len(r) <= max(ip, io):
@@ -101,10 +102,10 @@ for r in data:
     else:
         isp, isn = any(w in o for w in pos_w), any(w in o for w in neg_w)
     if isp and isn:
-        dropped.append(("ambiguous_outcome", pep, out)); outcome_label[out] = "AMBIGUOUS(dropped)"; continue
+        unmatched_peps.add(pep); dropped.append(("ambiguous_outcome", pep, out)); outcome_label[out] = "AMBIGUOUS(dropped)"; continue
     if isp: lab[pep].add(1); outcome_label[out] = "positive"
     elif isn: lab[pep].add(0); outcome_label[out] = "negative"
-    else: dropped.append(("outcome_not_matched", pep, out)); outcome_label.setdefault(out, "UNMATCHED(dropped)")
+    else: unmatched_peps.add(pep); dropped.append(("outcome_not_matched", pep, out)); outcome_label.setdefault(out, "UNMATCHED(dropped)")
 
 both = sorted(p for p, s in lab.items() if len(s) == 2)
 pos = sorted(p for p, s in lab.items() if s == {1})
@@ -139,7 +140,10 @@ if a.existing_fasta_dir:
     rep["existing_pos_found_in_raw_neg"] = len(ex["pos"] & set(neg))
     rep["existing_neg_found_in_raw_neg"] = len(ex["neg"] & set(neg))
     rep["existing_neg_found_in_raw_pos"] = len(ex["neg"] & set(pos))
-    rep["existing_neg_not_in_raw_export_at_all"] = len(ex["neg"] - set(pos) - set(neg) - set(both))
+    rep["existing_pos_only_in_unmatched_outcome_rows"] = len((ex["pos"] & unmatched_peps) - set(pos) - set(neg))
+    rep["existing_neg_only_in_unmatched_outcome_rows"] = len((ex["neg"] & unmatched_peps) - set(pos) - set(neg))
+    rep["existing_pos_not_in_raw_export_at_all"] = len(ex["pos"] - set(pos) - set(neg) - set(both) - unmatched_peps)
+    rep["existing_neg_not_in_raw_export_at_all"] = len(ex["neg"] - set(pos) - set(neg) - set(both) - unmatched_peps)
 json.dump(rep, open(os.path.join(a.out, "counts.json"), "w"), indent=1)
 print(json.dumps(rep, indent=1))
 print("outcome strings and how they were labelled -> outcome_values.csv (CHECK THIS FILE before using the sets)")
