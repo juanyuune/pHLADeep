@@ -98,7 +98,10 @@ pHLADeep/
 │   ├── mcnn_attn_torch.py           # pHLADeep-Attn: cross-attention + MCNN (PyTorch)
 │   ├── benchmark_netmhc.py          # Benchmark vs. NetMHCpan 4.2 and MHCflurry 2.0
 │   ├── case_study_ms.py             # External validation on the Gurung et al. neoepitopes
-│   └── stratified_auc.py            # Length- and allele-stratified AUC
+│   ├── stratified_auc.py            # Length- and allele-stratified AUC
+│   ├── controls_phladeep.py         # Allele-input controls (peptide only, allele only, one-hot, shuffled allele)
+│   ├── check_controls.py            # Summaries of the control runs (read-only)
+│   └── rebuild_from_iedb.py         # Rebuild one allele's 9-mer sets from a raw IEDB export
 ├── requirements.txt
 └── CITATION.cff
 ```
@@ -186,6 +189,21 @@ python scripts/stratified_auc.py results/casestudy_ms/casestudy_scores.pkl
 ```
 
 For the external set, MHCflurry 2.0 binding affinities (nM) are converted to scores as 1 − ln(affinity)/ln(50,000), clipped to 1–50,000 nM.
+
+### Step 7 — Allele-input controls
+
+`scripts/controls_phladeep.py` trains pHLADeep (Concat) and four control variants (peptide only, allele only, one-hot allele, shuffled allele) with the same network and hyperparameters, on 90% of the training pairs, and chooses the MCC threshold on the held-out 10%. It reads the per-peptide embeddings, the per-peptide FASTA folders (to recover the peptide of each row) and the HLA pseudo-sequence embeddings, and writes only to a new `--out` folder.
+
+```bash
+python scripts/controls_phladeep.py \
+    --npy_root /path/to/peptide_embeddings_npy \
+    --fasta_root /path/to/per_peptide_fasta \
+    --hla_emb_dir /path/to/hla_pseudo_embeddings \
+    --out /path/to/new_output_folder --seeds 3 --verify_order 5
+python scripts/check_controls.py /path/to/new_output_folder /path/to/other_run_folder
+```
+
+`--verify_order` re-embeds the first rows of one file with Ankh-Large and prints a cosine score, to confirm that the row order of the `.npy` files matches the sorted file names. Two of eight shuffled-allele runs in the paper stayed at a constant output; `check_controls.py` lists them. `scripts/rebuild_from_iedb.py` is a separate helper that builds one allele's positive and negative 9-mer sets from a raw IEDB export (it prints the export's column headers and stops if it cannot identify the columns).
 
 ## Reproducibility notes
 
